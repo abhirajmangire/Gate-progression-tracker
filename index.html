@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0c10">
+<title>GATE CSE 2027</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg: #0a0c10;
+  --s1: #111318;
+  --s2: #181c24;
+  --border: #1e2430;
+  --border2: #252d3a;
+  --green: #22d3a0;
+  --green-dim: #0d2b22;
+  --amber: #f59e0b;
+  --red: #f43f5e;
+  --blue: #60a5fa;
+  --purple: #a78bfa;
+  --text: #e2e8f0;
+  --t2: #94a3b8;
+  --t3: #475569;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Inter', sans-serif;
+  --safe-bottom: env(safe-area-inset-bottom, 16px);
+  --safe-top: env(safe-area-inset-top, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html { height: 100%; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  height: 100%;
+  overflow: hidden;
+  position: fixed;
+  width: 100%;
+}
+
+/* ── SCREENS ── */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+  transform: translateX(30px);
+}
+.screen.active {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateX(0);
+}
+.screen.slide-left { transform: translateX(-30px); }
+
+/* ── STATUS BAR SPACER ── */
+.safe-top { height: var(--safe-top); background: var(--bg); }
+
+/* ── TOP BAR ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  gap: 12px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  z-index: 10;
+}
+.topbar-title {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--green);
+  font-weight: 600;
+  flex: 1;
+  letter-spacing: 0.3px;
+}
+.topbar-back {
+  background: none;
+  border: none;
+  color: var(--t2);
+  font-size: 22px;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+}
+.topbar-action {
+  background: none;
+  border: none;
+  color: var(--t2);
+  font-size: 18px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* ── SCROLL AREA ── */
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: calc(80px + var(--safe-bottom));
+}
+
+/* ── HOME SCREEN ── */
+#home { background: var(--bg); }
+
+.home-hero {
+  padding: 24px 20px 20px;
+  background: linear-gradient(180deg, #0d1a14 0%, var(--bg) 100%);
+}
+
+.hero-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--green);
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+
+.hero-date {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin-bottom: 2px;
+}
+.hero-day { font-size: 13px; color: var(--t2); margin-bottom: 20px; }
+
+/* Today card */
+.today-card {
+  background: var(--s1);
+  border: 1px solid rgba(34,211,160,0.25);
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.today-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--green), transparent);
+}
+.tc-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--green);
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+.tc-subj {
+  font-size: 12px;
+  color: var(--t2);
+  margin-bottom: 4px;
+}
+.tc-topic {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 16px;
+  letter-spacing: -0.2px;
+}
+
+/* Swipe button */
+.swipe-btn-wrap {
+  position: relative;
+  height: 52px;
+  background: var(--s2);
+  border-radius: 26px;
+  overflow: hidden;
+  border: 1px solid var(--border2);
+}
+.swipe-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--t3);
+  letter-spacing: 1px;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
+}
+.swipe-thumb {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 44px;
+  height: 44px;
+  background: var(--green);
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  cursor: grab;
+  transition: left 0.2s;
+  z-index: 2;
+  box-shadow: 0 2px 12px rgba(34,211,160,0.4);
+}
+.swipe-thumb.done-state {
+  background: var(--s2);
+  border: 1.5px solid var(--green);
+  color: var(--green);
+  font-size: 16px;
+  box-shadow: none;
+  cursor: default;
+}
+.swipe-btn-wrap.completed .swipe-track { color: var(--green); }
+
+/* Stats row */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.stat-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 12px;
+  text-align: center;
+}
+.stat-val {
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 3px;
+  line-height: 1;
+}
+.stat-val.green { color: var(--green); }
+.stat-val.amber { color: var(--amber); }
+.stat-val.red { color: var(--red); }
+.stat-lbl {
+  font-size: 10px;
+  color: var(--t3);
+  letter-spacing: 0.5px;
+}
+
+/* Progress bar */
+.prog-section {
+  padding: 0 20px 16px;
+}
+.prog-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.prog-label { font-size: 12px; color: var(--t2); }
+.prog-pct {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--green);
+}
+.prog-bar-bg {
+  height: 6px;
+  background: var(--border2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.prog-bar-fg {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), #4ade80);
+  border-radius: 3px;
+  transition: width 0.6s cubic-bezier(.4,0,.2,1);
+}
+
+/* Phase card */
+.phase-row {
+  padding: 0 20px 20px;
+}
+.phase-card-sm {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.phase-icon { font-size: 22px; }
+.phase-info { flex: 1; }
+.phase-name-sm { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.phase-period-sm { font-size: 11px; color: var(--t3); }
+.phase-arrow { color: var(--t3); font-size: 18px; }
+
+/* Upcoming strip */
+.section-head {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--t3);
+  letter-spacing: 2px;
+  padding: 0 20px 10px;
+}
+
+.upcoming-strip { padding: 0 20px; }
+
+.up-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  active: background: var(--s1);
+}
+.up-card:last-child { border-bottom: none; }
+.up-date-col {
+  width: 40px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.up-day-num {
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--t2);
+}
+.up-day-name {
+  font-size: 9px;
+  color: var(--t3);
+  letter-spacing: 1px;
+}
+.up-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.up-body { flex: 1; min-width: 0; }
+.up-subj { font-size: 10px; color: var(--t3); margin-bottom: 2px; }
+.up-topic { font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.up-check { font-size: 16px; color: var(--green); width: 24px; text-align: center; }
+
+/* ── CHECKLIST SCREEN ── */
+#checklist { background: var(--bg); }
+
+/* Filter chips */
+.chips-wrap {
+  padding: 12px 16px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
+}
+.chips-wrap::-webkit-scrollbar { display: none; }
+.chip {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--t3);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.5px;
+}
+.chip.active {
+  background: var(--green-dim);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+/* Month group */
+.month-group { padding: 0 20px; }
+.month-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--t3);
+  letter-spacing: 2px;
+  padding: 14px 0 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+}
+.month-stat { font-size: 10px; color: var(--t3); }
+
+/* Day item — swipeable */
+.day-item {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  margin-bottom: 3px;
+}
+
+.day-item-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--green-dim);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 20px;
+  color: var(--green);
+  font-size: 20px;
+  border-radius: 10px;
+}
+
+.day-item-content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  background: var(--bg);
+  border-radius: 10px;
+  cursor: pointer;
+  transform: translateX(0);
+  transition: transform 0.2s;
+  will-change: transform;
+}
+
+.day-item.today .day-item-content {
+  background: #0d1a14;
+  border: 1px solid rgba(34,211,160,0.2);
+}
+.day-item.done .day-item-content { opacity: 0.45; }
+
+.di-date {
+  width: 36px;
+  flex-shrink: 0;
+  text-align: center;
+}
+.di-date-num {
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--t2);
+}
+.day-item.today .di-date-num { color: var(--green); }
+.di-date-day { font-size: 9px; color: var(--t3); letter-spacing: 0.5px; }
+
+.di-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.di-body { flex: 1; min-width: 0; }
+.di-subj { font-size: 10px; color: var(--t3); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.di-topic { font-size: 13px; color: var(--text); line-height: 1.3; }
+.day-item.done .di-topic { text-decoration: line-through; }
+
+.di-check {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.di-check.checked {
+  background: var(--green);
+  border-color: var(--green);
+  color: #000;
+}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0; right: 0;
+  background: rgba(17,19,24,0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding-bottom: var(--safe-bottom);
+  z-index: 100;
+}
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 0 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  gap: 4px;
+  transition: color 0.15s;
+  color: var(--t3);
+}
+.nav-btn.active { color: var(--green); }
+.nav-icon { font-size: 20px; line-height: 1; }
+.nav-label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.5px; }
+
+/* ── STATS SCREEN ── */
+#stats-screen { background: var(--bg); }
+
+.stats-hero {
+  padding: 24px 20px;
+  text-align: center;
+}
+
+.big-ring-wrap {
+  width: 140px;
+  height: 140px;
+  position: relative;
+  margin: 0 auto 20px;
+}
+.big-ring-wrap svg { transform: rotate(-90deg); }
+.big-ring-bg { fill: none; stroke: var(--border2); stroke-width: 8; }
+.big-ring-fg { fill: none; stroke: var(--green); stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 0.8s; }
+.big-ring-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.big-ring-pct {
+  font-family: var(--mono);
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--green);
+  line-height: 1;
+}
+.big-ring-sub { font-size: 11px; color: var(--t3); margin-top: 4px; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 0 20px 20px;
+}
+.sg-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+}
+.sg-val {
+  font-family: var(--mono);
+  font-size: 26px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  line-height: 1;
+}
+.sg-label { font-size: 11px; color: var(--t3); }
+
+/* Subject breakdown */
+.subj-breakdown { padding: 0 20px 20px; }
+.subj-row { margin-bottom: 12px; }
+.subj-row-head { display: flex; justify-content: space-between; margin-bottom: 5px; }
+.subj-name-s { font-size: 12px; color: var(--t2); }
+.subj-frac {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--t3);
+}
+.subj-bar-bg { height: 4px; background: var(--border2); border-radius: 2px; }
+.subj-bar-fg { height: 100%; border-radius: 2px; transition: width 0.5s; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: calc(72px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--s1);
+  border: 1px solid var(--green);
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 10px 20px;
+  border-radius: 20px;
+  opacity: 0;
+  transition: all 0.3s;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 200;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+</style>
+</head>
+<body>
+
+<!-- ══════════════ HOME SCREEN ══════════════ -->
+<div class="screen active" id="home">
+  <div class="safe-top"></div>
+  <div class="topbar">
+    <div class="topbar-title">GATE CSE 2027</div>
+    <button class="topbar-action" onclick="openScreen('stats-screen')">📊</button>
+  </div>
+  <div class="scroll" id="homeScroll">
+    <div class="home-hero">
+      <div class="hero-label">TODAY</div>
+      <div class="hero-date" id="heroDate">—</div>
+      <div class="hero-day" id="heroDay">—</div>
+
+      <!-- Today card -->
+      <div class="today-card" id="todayCard">
+        <div class="tc-label">TODAY'S TASK</div>
+        <div class="tc-subj" id="tcSubj">—</div>
+        <div class="tc-topic" id="tcTopic">Loading...</div>
+        <div class="swipe-btn-wrap" id="swipeWrap">
+          <div class="swipe-track" id="swipeTrack">SWIPE TO COMPLETE</div>
+          <div class="swipe-thumb" id="swipeThumb">→</div>
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-val green" id="sDone">0</div>
+          <div class="stat-lbl">DONE</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val amber" id="sStreak">0🔥</div>
+          <div class="stat-lbl">STREAK</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val red" id="sDays">—</div>
+          <div class="stat-lbl">TO EXAM</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="prog-section">
+      <div class="prog-head">
+        <span class="prog-label">Overall Progress</span>
+        <span class="prog-pct" id="progPct">0%</span>
+      </div>
+      <div class="prog-bar-bg">
+        <div class="prog-bar-fg" id="progBar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Phase -->
+    <div class="phase-row">
+      <div class="phase-card-sm" onclick="openScreen('checklist')">
+        <div class="phase-icon" id="phaseIcon">📚</div>
+        <div class="phase-info">
+          <div class="phase-name-sm" id="phaseName">Phase 1 · Foundation</div>
+          <div class="phase-period-sm" id="phasePeriod">Jun–Aug 2026</div>
+        </div>
+        <div class="phase-arrow">›</div>
+      </div>
+    </div>
+
+    <!-- Upcoming -->
+    <div class="section-head">COMING UP</div>
+    <div class="upcoming-strip" id="upStrip"></div>
+  </div>
+</div>
+
+<!-- ══════════════ CHECKLIST SCREEN ══════════════ -->
+<div class="screen" id="checklist">
+  <div class="safe-top"></div>
+  <div class="topbar">
+    <button class="topbar-back" onclick="goHome()">‹</button>
+    <div class="topbar-title">CHECKLIST</div>
+  </div>
+  <div class="chips-wrap" id="chipsWrap">
+    <button class="chip active" onclick="filterList('all',this)">ALL</button>
+    <button class="chip" onclick="filterList('pending',this)">PENDING</button>
+    <button class="chip" onclick="filterList('done',this)">DONE</button>
+    <button class="chip" onclick="filterList('1',this)">PHASE 1</button>
+    <button class="chip" onclick="filterList('2',this)">PHASE 2</button>
+    <button class="chip" onclick="filterList('3',this)">PHASE 3</button>
+    <button class="chip" onclick="filterList('4',this)">PHASE 4</button>
+  </div>
+  <div class="scroll" id="listScroll">
+    <div id="listContainer"></div>
+  </div>
+</div>
+
+<!-- ══════════════ STATS SCREEN ══════════════ -->
+<div class="screen" id="stats-screen">
+  <div class="safe-top"></div>
+  <div class="topbar">
+    <button class="topbar-back" onclick="goHome()">‹</button>
+    <div class="topbar-title">PROGRESS</div>
+  </div>
+  <div class="scroll">
+    <div class="stats-hero">
+      <div class="big-ring-wrap">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle class="big-ring-bg" cx="70" cy="70" r="58"/>
+          <circle class="big-ring-fg" id="bigRingFg" cx="70" cy="70" r="58"
+            stroke-dasharray="364.4" stroke-dashoffset="364.4"/>
+        </svg>
+        <div class="big-ring-text">
+          <div class="big-ring-pct" id="bigPct">0%</div>
+          <div class="big-ring-sub">complete</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="sg-card">
+        <div class="sg-val" style="color:var(--green)" id="sg1">0</div>
+        <div class="sg-label">Days completed</div>
+      </div>
+      <div class="sg-card">
+        <div class="sg-val" style="color:var(--amber)" id="sg2">0🔥</div>
+        <div class="sg-label">Current streak</div>
+      </div>
+      <div class="sg-card">
+        <div class="sg-val" style="color:var(--red)" id="sg3">201</div>
+        <div class="sg-label">Days remaining</div>
+      </div>
+      <div class="sg-card">
+        <div class="sg-val" style="color:var(--blue)" id="sg4">—</div>
+        <div class="sg-label">Days to GATE</div>
+      </div>
+    </div>
+
+    <div class="section-head" style="padding-top:4px">SUBJECT PROGRESS</div>
+    <div class="subj-breakdown" id="subjBreakdown"></div>
+  </div>
+</div>
+
+<!-- ══════════════ BOTTOM NAV ══════════════ -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="openScreen('home')">
+    <span class="nav-icon">⊙</span>
+    <span class="nav-label">TODAY</span>
+  </button>
+  <button class="nav-btn" id="nav-checklist" onclick="openScreen('checklist')">
+    <span class="nav-icon">☑</span>
+    <span class="nav-label">CHECKLIST</span>
+  </button>
+  <button class="nav-btn" id="nav-stats-screen" onclick="openScreen('stats-screen')">
+    <span class="nav-icon">◎</span>
+    <span class="nav-label">PROGRESS</span>
+  </button>
+</nav>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──
+const RAW = [{"date":"2026-06-15","subject":"Engineering Mathematics","topic":"Sets, Relations & Functions","phase":1,"done":false},{"date":"2026-06-16","subject":"Engineering Mathematics","topic":"Sets, Relations & Functions","phase":1,"done":false},{"date":"2026-06-17","subject":"Engineering Mathematics","topic":"Propositional & First-Order Logic","phase":1,"done":false},{"date":"2026-06-18","subject":"Engineering Mathematics","topic":"Propositional & First-Order Logic","phase":1,"done":false},{"date":"2026-06-19","subject":"Engineering Mathematics","topic":"Combinatorics: Permutations & Combinations","phase":1,"done":false},{"date":"2026-06-20","subject":"Engineering Mathematics","topic":"Combinatorics: Permutations & Combinations","phase":1,"done":false},{"date":"2026-06-21","subject":"Engineering Mathematics","topic":"Graph Theory: Basic Concepts, Trees","phase":1,"done":false},{"date":"2026-06-22","subject":"Engineering Mathematics","topic":"Graph Theory: Basic Concepts, Trees","phase":1,"done":false},{"date":"2026-06-23","subject":"Engineering Mathematics","topic":"Graph Theory: Connectivity, Planarity, Coloring","phase":1,"done":false},{"date":"2026-06-24","subject":"Engineering Mathematics","topic":"Graph Theory: Connectivity, Planarity, Coloring","phase":1,"done":false},{"date":"2026-06-25","subject":"Engineering Mathematics","topic":"Linear Algebra: Matrices, Determinants, Rank","phase":1,"done":false},{"date":"2026-06-26","subject":"Engineering Mathematics","topic":"Linear Algebra: Matrices, Determinants, Rank","phase":1,"done":false},{"date":"2026-06-27","subject":"Engineering Mathematics","topic":"Linear Algebra: Eigenvalues, Eigenvectors","phase":1,"done":false},{"date":"2026-06-28","subject":"Engineering Mathematics","topic":"Linear Algebra: Eigenvalues, Eigenvectors","phase":1,"done":false},{"date":"2026-06-29","subject":"Engineering Mathematics","topic":"Calculus: Limits, Continuity, Differentiation","phase":1,"done":false},{"date":"2026-06-30","subject":"Engineering Mathematics","topic":"Calculus: Limits, Continuity, Differentiation","phase":1,"done":false},{"date":"2026-07-01","subject":"Engineering Mathematics","topic":"Calculus: Integration, Mean Value Theorems","phase":1,"done":false},{"date":"2026-07-02","subject":"Engineering Mathematics","topic":"Calculus: Integration, Mean Value Theorems","phase":1,"done":false},{"date":"2026-07-03","subject":"Engineering Mathematics","topic":"Probability: Basics, Bayes Theorem","phase":1,"done":false},{"date":"2026-07-04","subject":"Engineering Mathematics","topic":"Probability: Basics, Bayes Theorem","phase":1,"done":false},{"date":"2026-07-05","subject":"Engineering Mathematics","topic":"PYQ Practice \u2013 Engg Maths (2014\u20132023)","phase":1,"done":false},{"date":"2026-07-06","subject":"Engineering Mathematics","topic":"PYQ Practice \u2013 Engg Maths (2014\u20132023)","phase":1,"done":false},{"date":"2026-07-07","subject":"Engineering Mathematics","topic":"PYQ Practice \u2013 Engg Maths (2014\u20132023)","phase":1,"done":false},{"date":"2026-07-08","subject":"Data Structures","topic":"Arrays & Strings: Operations, Sliding Window","phase":1,"done":false},{"date":"2026-07-09","subject":"Data Structures","topic":"Arrays & Strings: Operations, Sliding Window","phase":1,"done":false},{"date":"2026-07-10","subject":"Data Structures","topic":"Linked Lists: Singly, Doubly, Circular","phase":1,"done":false},{"date":"2026-07-11","subject":"Data Structures","topic":"Linked Lists: Singly, Doubly, Circular","phase":1,"done":false},{"date":"2026-07-12","subject":"Data Structures","topic":"Stacks & Queues: Applications, Expressions","phase":1,"done":false},{"date":"2026-07-13","subject":"Data Structures","topic":"Stacks & Queues: Applications, Expressions","phase":1,"done":false},{"date":"2026-07-14","subject":"Data Structures","topic":"Trees: Binary Trees, Traversals, Properties","phase":1,"done":false},{"date":"2026-07-15","subject":"Data Structures","topic":"Trees: Binary Trees, Traversals, Properties","phase":1,"done":false},{"date":"2026-07-16","subject":"Data Structures","topic":"BST: Operations, AVL Trees, Rotations","phase":1,"done":false},{"date":"2026-07-17","subject":"Data Structures","topic":"BST: Operations, AVL Trees, Rotations","phase":1,"done":false},{"date":"2026-07-18","subject":"Data Structures","topic":"Heap & Priority Queue: Min/Max Heap, Heapify","phase":1,"done":false},{"date":"2026-07-19","subject":"Data Structures","topic":"Heap & Priority Queue: Min/Max Heap, Heapify","phase":1,"done":false},{"date":"2026-07-20","subject":"Data Structures","topic":"Hashing: Hash Functions, Collision Resolution","phase":1,"done":false},{"date":"2026-07-21","subject":"Data Structures","topic":"Hashing: Hash Functions, Collision Resolution","phase":1,"done":false},{"date":"2026-07-22","subject":"Data Structures","topic":"Graphs: BFS, DFS, Representation","phase":1,"done":false},{"date":"2026-07-23","subject":"Data Structures","topic":"Graphs: BFS, DFS, Representation","phase":1,"done":false},{"date":"2026-07-24","subject":"Data Structures","topic":"PYQ Practice \u2013 Data Structures (2014\u20132023)","phase":1,"done":false},{"date":"2026-07-25","subject":"Data Structures","topic":"PYQ Practice \u2013 Data Structures (2014\u20132023)","phase":1,"done":false},{"date":"2026-07-26","subject":"Theory of Computation","topic":"DFA: Construction, Minimization","phase":1,"done":false},{"date":"2026-07-27","subject":"Theory of Computation","topic":"DFA: Construction, Minimization","phase":1,"done":false},{"date":"2026-07-28","subject":"Theory of Computation","topic":"NFA to DFA Conversion, \u03b5-NFA","phase":1,"done":false},{"date":"2026-07-29","subject":"Theory of Computation","topic":"NFA to DFA Conversion, \u03b5-NFA","phase":1,"done":false},{"date":"2026-07-30","subject":"Theory of Computation","topic":"Regular Expressions & Regular Languages","phase":1,"done":false},{"date":"2026-07-31","subject":"Theory of Computation","topic":"Regular Expressions & Regular Languages","phase":1,"done":false},{"date":"2026-08-01","subject":"Theory of Computation","topic":"Pumping Lemma for Regular Languages","phase":1,"done":false},{"date":"2026-08-02","subject":"Theory of Computation","topic":"Context-Free Grammars (CFG)","phase":1,"done":false},{"date":"2026-08-03","subject":"Theory of Computation","topic":"Context-Free Grammars (CFG)","phase":1,"done":false},{"date":"2026-08-04","subject":"Theory of Computation","topic":"Pushdown Automata (PDA)","phase":1,"done":false},{"date":"2026-08-05","subject":"Theory of Computation","topic":"Pushdown Automata (PDA)","phase":1,"done":false},{"date":"2026-08-06","subject":"Theory of Computation","topic":"Pumping Lemma for CFLs, Closure Properties","phase":1,"done":false},{"date":"2026-08-07","subject":"Theory of Computation","topic":"Turing Machines: Basic, Variants","phase":1,"done":false},{"date":"2026-08-08","subject":"Theory of Computation","topic":"Turing Machines: Basic, Variants","phase":1,"done":false},{"date":"2026-08-09","subject":"Theory of Computation","topic":"Decidability & Undecidability, Rice's Theorem","phase":1,"done":false},{"date":"2026-08-10","subject":"Theory of Computation","topic":"PYQ Practice \u2013 TOC (2014\u20132023)","phase":1,"done":false},{"date":"2026-08-11","subject":"Digital Logic","topic":"Number Systems: Binary, Hex, BCD, Conversions","phase":1,"done":false},{"date":"2026-08-12","subject":"Digital Logic","topic":"Boolean Algebra: Laws, Theorems, Simplification","phase":1,"done":false},{"date":"2026-08-13","subject":"Digital Logic","topic":"Boolean Algebra: Laws, Theorems, Simplification","phase":1,"done":false},{"date":"2026-08-14","subject":"Digital Logic","topic":"K-Map: 2, 3, 4 variable; SOP & POS","phase":1,"done":false},{"date":"2026-08-15","subject":"Digital Logic","topic":"K-Map: 2, 3, 4 variable; SOP & POS","phase":1,"done":false},{"date":"2026-08-16","subject":"Digital Logic","topic":"Combinational Circuits: MUX, DEMUX, Encoders, Decoders","phase":1,"done":false},{"date":"2026-08-17","subject":"Digital Logic","topic":"Combinational Circuits: MUX, DEMUX, Encoders, Decoders","phase":1,"done":false},{"date":"2026-08-18","subject":"Digital Logic","topic":"Sequential Circuits: Flip-Flops, Latches, Counters","phase":1,"done":false},{"date":"2026-08-19","subject":"Digital Logic","topic":"Sequential Circuits: Flip-Flops, Latches, Counters","phase":1,"done":false},{"date":"2026-08-20","subject":"Digital Logic","topic":"PYQ Practice \u2013 Digital Logic (2014\u20132023)","phase":1,"done":false},{"date":"2026-08-21","subject":"Operating Systems","topic":"OS Introduction: Structure, System Calls, Types","phase":2,"done":false},{"date":"2026-08-22","subject":"Operating Systems","topic":"Processes: PCB, States, Context Switching","phase":2,"done":false},{"date":"2026-08-23","subject":"Operating Systems","topic":"Processes: PCB, States, Context Switching","phase":2,"done":false},{"date":"2026-08-24","subject":"Operating Systems","topic":"Threads & Concurrency: Multithreading Models","phase":2,"done":false},{"date":"2026-08-25","subject":"Operating Systems","topic":"CPU Scheduling: FCFS, SJF, Round Robin, Priority","phase":2,"done":false},{"date":"2026-08-26","subject":"Operating Systems","topic":"CPU Scheduling: FCFS, SJF, Round Robin, Priority","phase":2,"done":false},{"date":"2026-08-27","subject":"Operating Systems","topic":"Process Synchronization: Race Conditions, Mutex, Semaphores","phase":2,"done":false},{"date":"2026-08-28","subject":"Operating Systems","topic":"Process Synchronization: Race Conditions, Mutex, Semaphores","phase":2,"done":false},{"date":"2026-08-29","subject":"Operating Systems","topic":"Classical Sync Problems: Producer-Consumer, Dining Philosophers","phase":2,"done":false},{"date":"2026-08-30","subject":"Operating Systems","topic":"Classical Sync Problems: Producer-Consumer, Dining Philosophers","phase":2,"done":false},{"date":"2026-08-31","subject":"Operating Systems","topic":"Deadlock: Conditions, Prevention, Avoidance (Banker's)","phase":2,"done":false},{"date":"2026-09-01","subject":"Operating Systems","topic":"Deadlock: Conditions, Prevention, Avoidance (Banker's)","phase":2,"done":false},{"date":"2026-09-02","subject":"Operating Systems","topic":"Memory Management: Paging, Segmentation, TLB","phase":2,"done":false},{"date":"2026-09-03","subject":"Operating Systems","topic":"Memory Management: Paging, Segmentation, TLB","phase":2,"done":false},{"date":"2026-09-04","subject":"Operating Systems","topic":"Virtual Memory: Demand Paging, Page Replacement Algorithms","phase":2,"done":false},{"date":"2026-09-05","subject":"Operating Systems","topic":"Virtual Memory: Demand Paging, Page Replacement Algorithms","phase":2,"done":false},{"date":"2026-09-06","subject":"Operating Systems","topic":"File Systems: FAT, Inode, Directory Structures","phase":2,"done":false},{"date":"2026-09-07","subject":"Operating Systems","topic":"File Systems: FAT, Inode, Directory Structures","phase":2,"done":false},{"date":"2026-09-08","subject":"Operating Systems","topic":"PYQ Practice \u2013 OS (2014\u20132023)","phase":2,"done":false},{"date":"2026-09-09","subject":"Operating Systems","topic":"PYQ Practice \u2013 OS (2014\u20132023)","phase":2,"done":false},{"date":"2026-09-10","subject":"DBMS","topic":"ER Model: Entities, Relationships, Attributes, Constraints","phase":2,"done":false},{"date":"2026-09-11","subject":"DBMS","topic":"ER Model: Entities, Relationships, Attributes, Constraints","phase":2,"done":false},{"date":"2026-09-12","subject":"DBMS","topic":"Relational Model: Keys, Integrity Constraints","phase":2,"done":false},{"date":"2026-09-13","subject":"DBMS","topic":"Relational Model: Keys, Integrity Constraints","phase":2,"done":false},{"date":"2026-09-14","subject":"DBMS","topic":"Relational Algebra: Select, Project, Join Operations","phase":2,"done":false},{"date":"2026-09-15","subject":"DBMS","topic":"Relational Algebra: Select, Project, Join Operations","phase":2,"done":false},{"date":"2026-09-16","subject":"DBMS","topic":"SQL: DDL, DML, Joins, Subqueries, Aggregation","phase":2,"done":false},{"date":"2026-09-17","subject":"DBMS","topic":"SQL: DDL, DML, Joins, Subqueries, Aggregation","phase":2,"done":false},{"date":"2026-09-18","subject":"DBMS","topic":"SQL: DDL, DML, Joins, Subqueries, Aggregation","phase":2,"done":false},{"date":"2026-09-19","subject":"DBMS","topic":"Functional Dependencies & Normalization: 1NF to BCNF","phase":2,"done":false},{"date":"2026-09-20","subject":"DBMS","topic":"Functional Dependencies & Normalization: 1NF to BCNF","phase":2,"done":false},{"date":"2026-09-21","subject":"DBMS","topic":"Functional Dependencies & Normalization: 1NF to BCNF","phase":2,"done":false},{"date":"2026-09-22","subject":"DBMS","topic":"Transactions: ACID, Concurrency Control, 2PL","phase":2,"done":false},{"date":"2026-09-23","subject":"DBMS","topic":"Transactions: ACID, Concurrency Control, 2PL","phase":2,"done":false},{"date":"2026-09-24","subject":"DBMS","topic":"Indexing: B-Trees, B+ Trees, Hashing","phase":2,"done":false},{"date":"2026-09-25","subject":"DBMS","topic":"Indexing: B-Trees, B+ Trees, Hashing","phase":2,"done":false},{"date":"2026-09-26","subject":"DBMS","topic":"PYQ Practice \u2013 DBMS (2014\u20132023)","phase":2,"done":false},{"date":"2026-09-27","subject":"DBMS","topic":"PYQ Practice \u2013 DBMS (2014\u20132023)","phase":2,"done":false},{"date":"2026-09-28","subject":"Computer Networks","topic":"Network Models: OSI vs TCP/IP, Layering","phase":2,"done":false},{"date":"2026-09-29","subject":"Computer Networks","topic":"Physical Layer: Transmission Media, Encoding","phase":2,"done":false},{"date":"2026-09-30","subject":"Computer Networks","topic":"Data Link Layer: Framing, Error Detection (CRC, Parity)","phase":2,"done":false},{"date":"2026-10-01","subject":"Computer Networks","topic":"Data Link Layer: Framing, Error Detection (CRC, Parity)","phase":2,"done":false},{"date":"2026-10-02","subject":"Computer Networks","topic":"MAC Protocols: CSMA/CD, CSMA/CA, ALOHA","phase":2,"done":false},{"date":"2026-10-03","subject":"Computer Networks","topic":"MAC Protocols: CSMA/CD, CSMA/CA, ALOHA","phase":2,"done":false},{"date":"2026-10-04","subject":"Computer Networks","topic":"Network Layer: IP Addressing, Subnetting, CIDR","phase":2,"done":false},{"date":"2026-10-05","subject":"Computer Networks","topic":"Network Layer: IP Addressing, Subnetting, CIDR","phase":2,"done":false},{"date":"2026-10-06","subject":"Computer Networks","topic":"Routing Algorithms: Dijkstra, Bellman-Ford, OSPF, BGP","phase":2,"done":false},{"date":"2026-10-07","subject":"Computer Networks","topic":"Routing Algorithms: Dijkstra, Bellman-Ford, OSPF, BGP","phase":2,"done":false},{"date":"2026-10-08","subject":"Computer Networks","topic":"Transport Layer: TCP, UDP, Flow Control, Congestion","phase":2,"done":false},{"date":"2026-10-09","subject":"Computer Networks","topic":"Transport Layer: TCP, UDP, Flow Control, Congestion","phase":2,"done":false},{"date":"2026-10-10","subject":"Computer Networks","topic":"Application Layer: DNS, HTTP, FTP, SMTP, DHCP","phase":2,"done":false},{"date":"2026-10-11","subject":"Computer Networks","topic":"Application Layer: DNS, HTTP, FTP, SMTP, DHCP","phase":2,"done":false},{"date":"2026-10-12","subject":"Computer Networks","topic":"PYQ Practice \u2013 CN (2014\u20132023)","phase":2,"done":false},{"date":"2026-10-13","subject":"Computer Networks","topic":"PYQ Practice \u2013 CN (2014\u20132023)","phase":2,"done":false},{"date":"2026-10-14","subject":"Computer Organization","topic":"Number Representation: 2's Complement, IEEE 754","phase":2,"done":false},{"date":"2026-10-15","subject":"Computer Organization","topic":"Number Representation: 2's Complement, IEEE 754","phase":2,"done":false},{"date":"2026-10-16","subject":"Computer Organization","topic":"ALU Design: Adders, Multipliers, Booth's Algorithm","phase":2,"done":false},{"date":"2026-10-17","subject":"Computer Organization","topic":"ALU Design: Adders, Multipliers, Booth's Algorithm","phase":2,"done":false},{"date":"2026-10-18","subject":"Computer Organization","topic":"CPU: Datapath, Control Unit, Instruction Cycle","phase":2,"done":false},{"date":"2026-10-19","subject":"Computer Organization","topic":"CPU: Datapath, Control Unit, Instruction Cycle","phase":2,"done":false},{"date":"2026-10-20","subject":"Computer Organization","topic":"Pipelining: Stages, Hazards, Forwarding","phase":2,"done":false},{"date":"2026-10-21","subject":"Computer Organization","topic":"Pipelining: Stages, Hazards, Forwarding","phase":2,"done":false},{"date":"2026-10-22","subject":"Computer Organization","topic":"Pipelining: Stages, Hazards, Forwarding","phase":2,"done":false},{"date":"2026-10-23","subject":"Computer Organization","topic":"Cache Memory: Mapping (Direct, Set-Associative, FA)","phase":2,"done":false},{"date":"2026-10-24","subject":"Computer Organization","topic":"Cache Memory: Mapping (Direct, Set-Associative, FA)","phase":2,"done":false},{"date":"2026-10-25","subject":"Computer Organization","topic":"Memory Hierarchy & I/O: DMA, Interrupts","phase":2,"done":false},{"date":"2026-10-26","subject":"Computer Organization","topic":"PYQ Practice \u2013 COA (2014\u20132023)","phase":2,"done":false},{"date":"2026-10-27","subject":"Computer Organization","topic":"PYQ Practice \u2013 COA (2014\u20132023)","phase":2,"done":false},{"date":"2026-10-28","subject":"Algorithms","topic":"Asymptotic Analysis: Big-O, Recurrences, Master Theorem","phase":3,"done":false},{"date":"2026-10-29","subject":"Algorithms","topic":"Asymptotic Analysis: Big-O, Recurrences, Master Theorem","phase":3,"done":false},{"date":"2026-10-30","subject":"Algorithms","topic":"Sorting: QuickSort, MergeSort, HeapSort, Counting Sort","phase":3,"done":false},{"date":"2026-10-31","subject":"Algorithms","topic":"Sorting: QuickSort, MergeSort, HeapSort, Counting Sort","phase":3,"done":false},{"date":"2026-11-01","subject":"Algorithms","topic":"Divide & Conquer: Binary Search, Strassen's Matrix","phase":3,"done":false},{"date":"2026-11-02","subject":"Algorithms","topic":"Dynamic Programming: LCS, LIS, Knapsack, Matrix Chain","phase":3,"done":false},{"date":"2026-11-03","subject":"Algorithms","topic":"Dynamic Programming: LCS, LIS, Knapsack, Matrix Chain","phase":3,"done":false},{"date":"2026-11-04","subject":"Algorithms","topic":"Dynamic Programming: LCS, LIS, Knapsack, Matrix Chain","phase":3,"done":false},{"date":"2026-11-05","subject":"Algorithms","topic":"Greedy Algorithms: Activity Selection, Huffman, MST (Kruskal, Prim)","phase":3,"done":false},{"date":"2026-11-06","subject":"Algorithms","topic":"Greedy Algorithms: Activity Selection, Huffman, MST (Kruskal, Prim)","phase":3,"done":false},{"date":"2026-11-07","subject":"Algorithms","topic":"Graph Algorithms: Topological Sort, SSSP, Strongly Connected Components","phase":3,"done":false},{"date":"2026-11-08","subject":"Algorithms","topic":"Graph Algorithms: Topological Sort, SSSP, Strongly Connected Components","phase":3,"done":false},{"date":"2026-11-09","subject":"Algorithms","topic":"PYQ Practice \u2013 Algorithms (2014\u20132023)","phase":3,"done":false},{"date":"2026-11-10","subject":"Algorithms","topic":"PYQ Practice \u2013 Algorithms (2014\u20132023)","phase":3,"done":false},{"date":"2026-11-11","subject":"Compiler Design","topic":"Lexical Analysis: Tokens, LEX, Regular Expressions","phase":3,"done":false},{"date":"2026-11-12","subject":"Compiler Design","topic":"Lexical Analysis: Tokens, LEX, Regular Expressions","phase":3,"done":false},{"date":"2026-11-13","subject":"Compiler Design","topic":"Syntax Analysis: Top-Down Parsing, LL(1) Grammars","phase":3,"done":false},{"date":"2026-11-14","subject":"Compiler Design","topic":"Syntax Analysis: Top-Down Parsing, LL(1) Grammars","phase":3,"done":false},{"date":"2026-11-15","subject":"Compiler Design","topic":"Bottom-Up Parsing: LR(0), SLR, LALR, CLR","phase":3,"done":false},{"date":"2026-11-16","subject":"Compiler Design","topic":"Bottom-Up Parsing: LR(0), SLR, LALR, CLR","phase":3,"done":false},{"date":"2026-11-17","subject":"Compiler Design","topic":"Semantic Analysis: Attribute Grammars, SDT","phase":3,"done":false},{"date":"2026-11-18","subject":"Compiler Design","topic":"Intermediate Code Generation: 3-Address Code, DAG","phase":3,"done":false},{"date":"2026-11-19","subject":"Compiler Design","topic":"Code Optimization & Generation: Basic Blocks, Peephole","phase":3,"done":false},{"date":"2026-11-20","subject":"Compiler Design","topic":"PYQ Practice \u2013 Compiler Design (2014\u20132023)","phase":3,"done":false},{"date":"2026-11-21","subject":"C Programming","topic":"Pointers: Pointer Arithmetic, Arrays, Function Pointers","phase":3,"done":false},{"date":"2026-11-22","subject":"C Programming","topic":"Pointers: Pointer Arithmetic, Arrays, Function Pointers","phase":3,"done":false},{"date":"2026-11-23","subject":"C Programming","topic":"Recursion & Output Tracing: Common Patterns","phase":3,"done":false},{"date":"2026-11-24","subject":"C Programming","topic":"Recursion & Output Tracing: Common Patterns","phase":3,"done":false},{"date":"2026-11-25","subject":"C Programming","topic":"Structures, Unions, Memory Layout","phase":3,"done":false},{"date":"2026-11-26","subject":"General Aptitude","topic":"Verbal Ability: Grammar, Sentence Correction, Reading","phase":3,"done":false},{"date":"2026-11-27","subject":"General Aptitude","topic":"Numerical Ability: Number Series, Percentage, Ratio","phase":3,"done":false},{"date":"2026-11-28","subject":"General Aptitude","topic":"Logical Reasoning & Aptitude PYQs","phase":3,"done":false},{"date":"2026-11-29","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2014 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-11-30","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2014 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-01","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2015 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-02","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2015 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-03","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2016 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-04","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2016 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-05","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2017 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-06","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2017 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-07","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2018 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-08","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2018 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-09","subject":"PYQ Marathon","topic":"Weak Subject Targeted Revision #1","phase":4,"done":false},{"date":"2026-12-10","subject":"PYQ Marathon","topic":"Weak Subject Targeted Revision #1","phase":4,"done":false},{"date":"2026-12-11","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2019 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-12","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2019 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-13","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2020 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-14","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2020 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-15","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2021 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-16","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2021 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-17","subject":"PYQ Marathon","topic":"Weak Subject Targeted Revision #2","phase":4,"done":false},{"date":"2026-12-18","subject":"PYQ Marathon","topic":"Weak Subject Targeted Revision #2","phase":4,"done":false},{"date":"2026-12-19","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2022 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-20","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2022 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-21","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2023 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-22","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2023 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-23","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2024 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-24","subject":"PYQ Marathon","topic":"Full Paper: GATE CSE 2024 (timed 3 hrs) + Analysis","phase":4,"done":false},{"date":"2026-12-25","subject":"PYQ Marathon","topic":"Complete Subject Revision: Engg Maths + DS + TOC","phase":4,"done":false},{"date":"2026-12-26","subject":"PYQ Marathon","topic":"Complete Subject Revision: Engg Maths + DS + TOC","phase":4,"done":false},{"date":"2026-12-27","subject":"PYQ Marathon","topic":"Complete Subject Revision: Engg Maths + DS + TOC","phase":4,"done":false},{"date":"2026-12-28","subject":"PYQ Marathon","topic":"Complete Subject Revision: OS + DBMS + CN + COA","phase":4,"done":false},{"date":"2026-12-29","subject":"PYQ Marathon","topic":"Complete Subject Revision: OS + DBMS + CN + COA","phase":4,"done":false},{"date":"2026-12-30","subject":"PYQ Marathon","topic":"Complete Subject Revision: OS + DBMS + CN + COA","phase":4,"done":false},{"date":"2026-12-31","subject":"PYQ Marathon","topic":"Final Buffer: Formulae Sheet + Short Notes Review","phase":4,"done":false},{"date":"2027-01-01","subject":"PYQ Marathon","topic":"Final Buffer: Formulae Sheet + Short Notes Review","phase":4,"done":false}];
+const SUBJ_COLORS = {
+  "Engineering Mathematics":"#60a5fa","Data Structures":"#34d399",
+  "Theory of Computation":"#a78bfa","Digital Logic":"#f472b6",
+  "Operating Systems":"#facc15","DBMS":"#fb923c",
+  "Computer Networks":"#22d3ee","Computer Organization":"#f87171",
+  "Algorithms":"#c084fc","Compiler Design":"#4ade80",
+  "C Programming":"#94a3b8","General Aptitude":"#fbbf24",
+  "PYQ Marathon":"#f43f5e"
+};
+const PHASE_INFO = {
+  1:{name:"Phase 1 · Foundation",period:"Jun–Aug 2026",icon:"📚"},
+  2:{name:"Phase 2 · Core Subjects",period:"Sep–Oct 2026",icon:"🔬"},
+  3:{name:"Phase 3 · Advanced",period:"Nov 2026",icon:"⚡"},
+  4:{name:"Phase 4 · PYQ Marathon",period:"Dec 2026–Jan 2027",icon:"🎯"}
+};
+
+let schedule = RAW.map((d,i)=>({...d,id:i}));
+let currentFilter = 'all';
+let activeScreen = 'home';
+
+// ── STORAGE ──
+function load() {
+  try {
+    const s = localStorage.getItem('gate27m_done');
+    if(s) { const d=JSON.parse(s); schedule.forEach(x=>{ x.done=d[x.id]||false; }); }
+  } catch(e){}
+}
+function save() {
+  const d={};
+  schedule.forEach(x=>{ if(x.done) d[x.id]=true; });
+  localStorage.setItem('gate27m_done', JSON.stringify(d));
+}
+
+// ── UTILS ──
+function todayStr() {
+  const n=new Date();
+  return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
+}
+function fmtFull(iso) {
+  return new Date(iso+'T00:00:00').toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+function fmtShort(iso) {
+  return new Date(iso+'T00:00:00').toLocaleDateString('en-IN',{month:'short',day:'numeric'});
+}
+function fmtDay(iso) {
+  return new Date(iso+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short'}).toUpperCase();
+}
+function fmtDayNum(iso) {
+  return new Date(iso+'T00:00:00').getDate();
+}
+function calcStreak() {
+  const today=todayStr();
+  let s=0, c=new Date(today+'T00:00:00');
+  while(true){
+    const iso=c.toISOString().split('T')[0];
+    const d=schedule.find(x=>x.date===iso);
+    if(!d||!d.done) break;
+    s++; c.setDate(c.getDate()-1);
+  }
+  return s;
+}
+function toast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+// ── SCREENS ──
+function openScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>{
+    s.classList.remove('active','slide-left');
+    if(s.id !== id) s.classList.add('slide-left');
+  });
+  const el = document.getElementById(id);
+  el.classList.remove('slide-left');
+  el.classList.add('active');
+  activeScreen = id;
+
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const nb = document.getElementById('nav-'+id);
+  if(nb) nb.classList.add('active');
+
+  if(id==='checklist') { renderList(); scrollToToday(); }
+  if(id==='stats-screen') updateStats();
+  if(id==='home') updateHome();
+}
+function goHome() { openScreen('home'); }
+
+// ── HOME ──
+function updateHome() {
+  const today = todayStr();
+  const todayItem = schedule.find(d=>d.date===today);
+  const done = schedule.filter(d=>d.done).length;
+  const total = schedule.length;
+  const pct = Math.round(done/total*100);
+  const streak = calcStreak();
+
+  // Header
+  const dt = new Date();
+  document.getElementById('heroDate').textContent = dt.toLocaleDateString('en-IN',{month:'long',day:'numeric'});
+  document.getElementById('heroDay').textContent = dt.toLocaleDateString('en-IN',{weekday:'long',year:'numeric'});
+
+  // Today card
+  if(todayItem) {
+    document.getElementById('tcSubj').textContent = todayItem.subject;
+    document.getElementById('tcTopic').textContent = todayItem.topic;
+    const wrap = document.getElementById('swipeWrap');
+    const thumb = document.getElementById('swipeThumb');
+    if(todayItem.done) {
+      wrap.classList.add('completed');
+      thumb.classList.add('done-state');
+      thumb.textContent = '✓';
+      document.getElementById('swipeTrack').textContent = 'COMPLETED TODAY ✓';
+    } else {
+      wrap.classList.remove('completed');
+      thumb.classList.remove('done-state');
+      thumb.textContent = '→';
+      document.getElementById('swipeTrack').textContent = 'SWIPE TO COMPLETE →';
+    }
+    // Phase info
+    const ph = PHASE_INFO[todayItem.phase];
+    document.getElementById('phaseIcon').textContent = ph.icon;
+    document.getElementById('phaseName').textContent = ph.name;
+    document.getElementById('phasePeriod').textContent = ph.period;
+  }
+
+  // Stats
+  document.getElementById('sDone').textContent = done;
+  document.getElementById('sStreak').textContent = streak+'🔥';
+  const examDate = new Date('2027-02-15');
+  const daysLeft = Math.ceil((examDate - new Date()) / 86400000);
+  document.getElementById('sDays').textContent = daysLeft;
+
+  // Progress
+  document.getElementById('progPct').textContent = pct+'%';
+  document.getElementById('progBar').style.width = pct+'%';
+
+  // Upcoming
+  const upcoming = schedule.filter(d=>d.date>=today).slice(0,6);
+  document.getElementById('upStrip').innerHTML = upcoming.map(d=>`
+    <div class="up-card" onclick="tapItem(${d.id})">
+      <div class="up-date-col">
+        <div class="up-day-num">${fmtDayNum(d.date)}</div>
+        <div class="up-day-name">${fmtDay(d.date)}</div>
+      </div>
+      <div class="up-dot" style="background:${SUBJ_COLORS[d.subject]||'#64748b'}"></div>
+      <div class="up-body">
+        <div class="up-subj">${d.subject}</div>
+        <div class="up-topic">${d.topic}</div>
+      </div>
+      <div class="up-check">${d.done?'✓':''}</div>
+    </div>
+  `).join('');
+}
+
+// ── SWIPE GESTURE ──
+(function(){
+  const wrap = document.getElementById('swipeWrap');
+  const thumb = document.getElementById('swipeThumb');
+  let startX=0, curX=0, dragging=false;
+  const maxSlide = ()=> wrap.offsetWidth - 52;
+
+  function start(x) {
+    const today=todayStr();
+    const item=schedule.find(d=>d.date===today);
+    if(item&&item.done) return;
+    startX=x; dragging=true;
+    thumb.style.transition='none';
+  }
+  function move(x) {
+    if(!dragging) return;
+    const dx=Math.max(0,Math.min(maxSlide(),x-startX));
+    curX=dx;
+    thumb.style.left=(4+dx)+'px';
+  }
+  function end() {
+    if(!dragging) return;
+    dragging=false;
+    thumb.style.transition='left 0.2s';
+    if(curX > maxSlide()*0.75) {
+      thumb.style.left=(maxSlide()+4)+'px';
+      setTimeout(()=>completeTodayTask(),200);
+    } else {
+      thumb.style.left='4px';
+    }
+    curX=0;
+  }
+  wrap.addEventListener('touchstart',e=>start(e.touches[0].clientX),{passive:true});
+  wrap.addEventListener('touchmove',e=>move(e.touches[0].clientX),{passive:true});
+  wrap.addEventListener('touchend',end);
+  wrap.addEventListener('mousedown',e=>start(e.clientX));
+  document.addEventListener('mousemove',e=>{ if(dragging) move(e.clientX); });
+  document.addEventListener('mouseup',end);
+})();
+
+function completeTodayTask() {
+  const today=todayStr();
+  const item=schedule.find(d=>d.date===today);
+  if(item&&!item.done) {
+    item.done=true;
+    save();
+    updateHome();
+    toast('✓ Task complete! Keep going!');
+    // vibrate
+    if(navigator.vibrate) navigator.vibrate([30,10,30]);
+  }
+}
+
+// ── CHECKLIST ──
+function tapItem(id) {
+  const item=schedule.find(d=>d.id===id);
+  if(!item) return;
+  item.done=!item.done;
+  save();
+  if(activeScreen==='checklist') {
+    const el=document.getElementById('di-'+id);
+    if(el) {
+      el.className='day-item'+(item.done?' done':'')+(item.date===todayStr()?' today':'');
+      el.querySelector('.di-check').className='di-check'+(item.done?' checked':'');
+      el.querySelector('.di-check').textContent=item.done?'✓':'';
+    }
+  }
+  updateHome();
+  if(navigator.vibrate) navigator.vibrate(15);
+}
+
+let listFilter='all';
+function filterList(f, btn) {
+  listFilter=f;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+const MONTH_NAMES={'2026-06':'June 2026','2026-07':'July 2026','2026-08':'August 2026','2026-09':'September 2026','2026-10':'October 2026','2026-11':'November 2026','2026-12':'December 2026','2027-01':'January 2027'};
+
+function renderList() {
+  const today=todayStr();
+  let items=schedule;
+  if(listFilter==='pending') items=items.filter(d=>!d.done);
+  else if(listFilter==='done') items=items.filter(d=>d.done);
+  else if(['1','2','3','4'].includes(listFilter)) items=items.filter(d=>d.phase==listFilter);
+
+  const months={};
+  items.forEach(d=>{ const m=d.date.substring(0,7); if(!months[m]) months[m]=[]; months[m].push(d); });
+
+  document.getElementById('listContainer').innerHTML = Object.entries(months).map(([mo,days])=>{
+    const doneC=days.filter(d=>d.done).length;
+    return `
+      <div class="month-group">
+        <div class="month-label">${MONTH_NAMES[mo]||mo}<span class="month-stat">${doneC}/${days.length}</span></div>
+        ${days.map(d=>`
+          <div class="day-item${d.done?' done':''}${d.date===today?' today':''}" id="di-${d.id}">
+            <div class="day-item-bg">✓</div>
+            <div class="day-item-content" onclick="tapItem(${d.id})">
+              <div class="di-date">
+                <div class="di-date-num">${fmtDayNum(d.date)}</div>
+                <div class="di-date-day">${fmtDay(d.date)}</div>
+              </div>
+              <div class="di-dot" style="background:${SUBJ_COLORS[d.subject]||'#64748b'}"></div>
+              <div class="di-body">
+                <div class="di-subj">${d.subject}</div>
+                <div class="di-topic">${d.topic}</div>
+              </div>
+              <div class="di-check${d.done?' checked':''}">${d.done?'✓':''}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }).join('');
+}
+
+function scrollToToday() {
+  setTimeout(()=>{
+    const today=todayStr();
+    const idx=schedule.findIndex(d=>d.date===today);
+    if(idx>=0){
+      const el=document.getElementById('di-'+idx);
+      if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
+    }
+  },200);
+}
+
+// ── STATS ──
+function updateStats() {
+  const done=schedule.filter(d=>d.done).length;
+  const total=schedule.length;
+  const pct=Math.round(done/total*100);
+  const streak=calcStreak();
+  const remaining=total-done;
+
+  document.getElementById('bigPct').textContent=pct+'%';
+  const circ=364.4;
+  document.getElementById('bigRingFg').style.strokeDashoffset=circ-(circ*pct/100);
+  document.getElementById('sg1').textContent=done;
+  document.getElementById('sg2').textContent=streak+'🔥';
+  document.getElementById('sg3').textContent=remaining;
+  const daysLeft=Math.ceil((new Date('2027-02-15')-new Date())/86400000);
+  document.getElementById('sg4').textContent=daysLeft;
+
+  // Subject breakdown
+  const subjects=[...new Set(schedule.map(d=>d.subject))];
+  document.getElementById('subjBreakdown').innerHTML=subjects.map(s=>{
+    const all=schedule.filter(d=>d.subject===s);
+    const dn=all.filter(d=>d.done).length;
+    const pct=all.length?Math.round(dn/all.length*100):0;
+    const col=SUBJ_COLORS[s]||'#64748b';
+    return `
+      <div class="subj-row">
+        <div class="subj-row-head">
+          <span class="subj-name-s">${s}</span>
+          <span class="subj-frac">${dn}/${all.length}</span>
+        </div>
+        <div class="subj-bar-bg">
+          <div class="subj-bar-fg" style="width:${pct}%;background:${col}"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── INIT ──
+load();
+updateHome();
+</script>
+</body>
+</html>
